@@ -73,6 +73,6 @@ jobs:
       run: |
         kubectl apply -f k8s
         kubectl set image deployment/client-deployment client=kienvipmkvn/multi-client:$GITHUB_SHA
-        kubectl set image deployment/server-deployment client=kienvipmkvn/multi-server:$GITHUB_SHA
-        kubectl set image deployment/worker-deployment client=kienvipmkvn/multi-worker:$GITHUB_SHA
+        kubectl set image deployment/server-deployment server=kienvipmkvn/multi-server:$GITHUB_SHA
+        kubectl set image deployment/worker-deployment worker=kienvipmkvn/multi-worker:$GITHUB_SHA
         kubectl rollout status deployment
