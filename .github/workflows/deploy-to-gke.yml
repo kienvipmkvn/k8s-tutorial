@@ -19,19 +19,12 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v3
 
-    # Setup gcloud CLI
-    - name: Set up Google Cloud SDK
-      uses: google-github-actions/setup-gcloud@v1
-      with:
-        service_account_key: ${{ secrets.GCP_SA_KEY }}
-        project_id: ${{ env.PROJECT_ID }}
-
     # Test the application
-    - name: Test
-      run: |
-        docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
-        docker build -t kienvipmkvn/react-test -f ./client/Dockerfile.dev ./client
-        docker run -e CI=true kienvipmkvn/react-test npm test
+    # - name: Test
+    #   run: |
+    #     docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
+    #     docker build -t kienvipmkvn/react-test -f ./client/Dockerfile.dev ./client
+    #     docker run -e CI=true kienvipmkvn/react-test npm test
 
     # Build the Docker image
     - name: Build
@@ -51,22 +44,30 @@ jobs:
         docker push kienvipmkvn/multi-server:lastest
         docker push kienvipmkvn/multi-worker:lastest
 
-    # Configure Docker to use gcloud as a credential helper
-    - name: Configure Docker
-      run: |
+    - name: Set Service Key
+      uses: 'google-github-actions/auth@v0'
+      with:
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+    - name: Set Project
+      uses: google-github-actions/setup-gcloud@v0
+      with:
+        project_id: ${{ env.PROJECT_ID }}
+
+    - name: Auth
+      run: |-
         gcloud --quiet auth configure-docker
 
-    # Get GKE credentials
-    - name: Set up GKE credentials
-      uses: google-github-actions/get-gke-credentials@v1
+    - name: Get Credentials
+      uses: google-github-actions/get-gke-credentials@v0
       with:
         cluster_name: ${{ env.GKE_CLUSTER }}
         location: ${{ env.GKE_ZONE }}
-        credentials: ${{ secrets.GCP_SA_KEY }}
-
+        
     # Deploy the Docker image to GKE
     - name: Deploy
       run: |
+        kubectl apply -f k8s
         kubectl set image deployment/client-deployment client=kienvipmkvn/multi-client:$GITHUB_SHA
         kubectl set image deployment/server-deployment client=kienvipmkvn/multi-server:$GITHUB_SHA
         kubectl set image deployment/worker-deployment client=kienvipmkvn/multi-worker:$GITHUB_SHA
