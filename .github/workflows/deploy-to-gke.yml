@@ -36,9 +36,9 @@ jobs:
     # Build the Docker image
     - name: Build
       run: |
-        docker build -t kienvipmkvn/multi-client:$GITHUB_SHA -t kienvipmkvn/multi-client:lastest ./client/Dockerfile ./client
-        docker build -t kienvipmkvn/multi-server:$GITHUB_SHA -t kienvipmkvn/multi-server:lastest ./server/Dockerfile ./server
-        docker build -t kienvipmkvn/multi-worker:$GITHUB_SHA -t kienvipmkvn/multi-worker:lastest ./worker/Dockerfile ./client
+        docker build -t kienvipmkvn/multi-client:$GITHUB_SHA -t kienvipmkvn/multi-client:lastest -f ./client/Dockerfile ./client
+        docker build -t kienvipmkvn/multi-server:$GITHUB_SHA -t kienvipmkvn/multi-server:lastest -f ./server/Dockerfile ./server
+        docker build -t kienvipmkvn/multi-worker:$GITHUB_SHA -t kienvipmkvn/multi-worker:lastest -f ./worker/Dockerfile ./worker
 
     # Push the Docker image to Dockerhub
     - name: Publish
