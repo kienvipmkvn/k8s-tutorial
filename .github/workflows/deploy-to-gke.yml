@@ -36,6 +36,7 @@ jobs:
     # Push the Docker image to Dockerhub
     - name: Publish
       run: |
+        docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
         docker push kienvipmkvn/multi-client:$GITHUB_SHA
         docker push kienvipmkvn/multi-server:$GITHUB_SHA
         docker push kienvipmkvn/multi-worker:$GITHUB_SHA
